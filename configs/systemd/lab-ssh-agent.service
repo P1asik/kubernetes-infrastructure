@@ -1,0 +1,10 @@
+[Unit]
+Description=SSH Authentication Agent
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/ssh-agent -D -a %t/lab-ssh-agent.sock -t 30d
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
