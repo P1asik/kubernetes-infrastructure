@@ -1,0 +1,27 @@
+---
+- name: Schedule worker shutdown
+  hosts: workers
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Power off workers in one minute
+      ansible.builtin.command: shutdown -P +1
+
+- name: Schedule control plane shutdown
+  hosts: control_plane
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Power off the control plane in two minutes
+      ansible.builtin.command: shutdown -P +2
+
+- name: Schedule management shutdown
+  hosts: management
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Power off the management VM in three minutes
+      ansible.builtin.command: shutdown -P +3

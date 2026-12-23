@@ -21,3 +21,21 @@
 Новая сессия не знала путь к сокету вручную запущенного агента. Перенёс запуск в пользовательский сервис systemd, задал путь в .bashrc и проверил повторный вход.
 
 Если `ssh-add -l` выводит `The agent has no identities`, связь с агентом уже есть. Нужно разблокировать ключ. При ошибке подключения к агенту сначала стоит проверить `SSH_AUTH_SOCK` и состояние сервиса.
+
+## После загрузки systemctl --user вернул No medium found
+
+В MobaXterm вошёл под другим пользователем и переключился на `ops`. В этой оболочке `XDG_RUNTIME_DIR` оказался пустым, поэтому `SSH_AUTH_SOCK` указывал на `/lab-ssh-agent.sock`. Сам процесс работал, а сокет лежал в `/run/user/1001/`.
+
+Подключился сразу под `ops`. Проверил `systemctl --user status lab-ssh-agent` и `ssh-add -l`. После перезапуска агента ключ нужно разблокировать один раз.
+
+## Ansible подключился, но sudo запросил пароль
+
+При `Missing sudo password` проверил права командой `ansible kubernetes -b -K -m command -a whoami`. Все три узла вернули `root`. В плейбуке повышение прав задаёт `become: true`, а `-K` запрашивает пароль sudo при запуске.
+
+## ansible_hostname is undefined
+
+Отключил `gather_facts` в отчёте. Проверка синтаксиса не выявила проблему, но при запуске Ansible не смог подставить имя машины. Вернул сбор фактов. Для имени из inventory достаточно `inventory_hostname`.
+
+## expected dicts but got AnsibleSequence
+
+Начал файл в `group_vars` с `- name`, как плейбук. Ansible ожидал словарь переменных. Вынес `base_packages` на верхний уровень, оставил список внутри него и проверил результат через `ansible-inventory --host k8s-worker-01`.

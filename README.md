@@ -9,7 +9,7 @@
 
 Собираю Kubernetes-кластер на трёх виртуальных машинах. Для управления выделил четвёртую, `mgmt-01`. С неё уже можно подключиться к любому узлу по короткому имени и выполнить команду без повторного ввода пароля.
 
-**Сейчас** настроены сеть и SSH. Kubernetes ещё не установлен. Дальше настрою [управление узлами через Ansible](docs/04-ansible.md).
+С `mgmt-01` управляю пакетами на трёх узлах через [Ansible](docs/04-ansible.md). Проверил, что плейбук восстанавливает удалённый пакет только там, где он пропал. Kubernetes ещё не установлен.
 
 ## Топология
 
@@ -27,6 +27,7 @@
 1. [Виртуальные машины](docs/01-infrastructure.md). Для каждого узла сохранил исходное состояние после установки Ubuntu.
 2. [Сеть и имена](docs/02-networking.md). Назначил статические адреса за пределами DHCP-пула и проверил связь в обе стороны между управляющей ВМ и каждым узлом.
 3. [SSH и systemd](docs/03-ssh.md). Настроил вход под `ops` и общий SSH-агент для нескольких сессий MobaXterm.
+4. [Ansible](docs/04-ansible.md). Собрал inventory, вынес девять пакетов в переменные группы и проверил повторный запуск на всех трёх узлах.
 
 ## Проверка доступа
 
@@ -34,8 +35,14 @@
 
 ![Вывод команд, оформленный для документации. Получены k8s-cp-01, k8s-worker-01 и k8s-worker-02](assets/ssh-check.png)
 
+## Как проверил восстановление пакетов
+
+Вручную удалил `tree` на `k8s-worker-01`. Запустил [плейбук](ansible/playbooks/base-packages.yaml) сразу на трёх узлах. В первом отчёте выделен единственный узел, где Ansible вернул пакет. При повторном запуске везде `changed=0`.
+
+![Сокращённый вывод двух запусков Ansible с mgmt-01](assets/ansible-check.svg)
+
 ## Дальше
 
-[Ansible](docs/04-ansible.md) → [containerd и kubeadm](docs/05-cluster.md) → [сеть и хранилище](docs/06-network-storage.md) → [Helm и PostgreSQL](docs/07-postgresql.md) → [мониторинг и логи](docs/08-observability.md) → [CI/CD и GitOps](docs/09-gitops.md) → [восстановление](docs/10-recovery.md)
+[Шаблон /etc/hosts и роли Ansible](docs/04-ansible.md) → [containerd и kubeadm](docs/05-cluster.md) → [сеть и хранилище](docs/06-network-storage.md) → [Helm и PostgreSQL](docs/07-postgresql.md) → [мониторинг и логи](docs/08-observability.md) → [CI/CD и GitOps](docs/09-gitops.md) → [восстановление](docs/10-recovery.md)
 
 В [плане работ](docs/README.md) для каждой главы указано, какой результат нужно проверить.

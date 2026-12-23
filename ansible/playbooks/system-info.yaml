@@ -1,0 +1,16 @@
+---
+- name: Collect system information
+  hosts: all
+  gather_facts: true
+
+  tasks:
+    - name: Display server information
+      ansible.builtin.debug:
+        msg:
+          - "Hostname: {{ ansible_hostname }}"
+          - "IP: {{ ansible_default_ipv4.address }}"
+          - "OS: {{ ansible_distribution }} {{ ansible_distribution_version }}"
+          - "Kernel: {{ ansible_kernel }}"
+          - "CPU: {{ ansible_processor_vcpus }}"
+          - "RAM: {{ ansible_memtotal_mb }} MiB"
+          - "Info created by Plasik feat. Ansible"
